@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+python-multipart
+python-frontmatter
+markdown
+Pygments
+zstandard
+beautifulsoup4
