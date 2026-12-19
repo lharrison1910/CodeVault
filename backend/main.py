@@ -1,6 +1,6 @@
 from fastapi import FastAPI
-from services.database import initialise
 from controllers.document_controller import router as dc_controller
+from controllers.library_controller import router as lb_controller
 from pathlib import Path
 from contextlib import asynccontextmanager
 from services.database import registry
@@ -24,6 +24,7 @@ app = FastAPI(lifespan=lifespan)
 
 
 app.include_router(dc_controller, prefix="/documents")
+app.include_router(lb_controller, prefix="/library")
 
 @app.get("/")
 async def root():
