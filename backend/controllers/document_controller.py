@@ -12,20 +12,46 @@ from services.database import registry
 
 router = APIRouter()
 
+
 class UploadMode(str, Enum):
+    """
+    Enumeration for document upload modes.
+
+    CREATE: Creates a new database for the upload
+    EXISTING: Adds documents to an existing database
+    """
+
     CREATE = "create"
     EXISTING = "existing"
+
 
 @router.post("/upload")
 async def upload_docs(
     file: Annotated[UploadFile, File()],
     mode: Annotated[UploadMode, Form()],
     database_name: Annotated[str, Form()]
-    ):
+):
+    """
+    Upload a ZIP file containing Markdown documents to a database.
 
+    Handles document import from ZIP archives. Can create a new database
+    or add to an existing one based on the mode parameter.
+
+    Params:
+        file: UploadFile -> the ZIP file containing Markdown documents
+        mode: UploadMode -> whether to 'create' new DB or use 'existing'
+        database_name: str -> name of the target database
+
+    Returns:
+        dict: Upload result with message, database name, mode, and import stats
+
+    Raises:
+        HTTPException 400: If the file is not a ZIP
+        HTTPException 404: If the database is not found (existing mode)
+        HTTPException 409: If the database already exists (create mode)
+    """
     if not file.filename or not file.filename.lower().endswith(".zip"):
         raise HTTPException(400, "ZIP files only")
-
 
     if not file.filename or not file.filename.lower().endswith(".zip"):
         raise HTTPException(400, "ZIP files only")
@@ -63,8 +89,21 @@ async def upload_docs(
     finally:
         zip_path.unlink(missing_ok=True)
 
+
 @router.get("/{database}")
-async def get_docs(database:str):
+async def get_docs(database: str):
+    """
+    Retrieve a list of all documents in a database.
+
+    Params:
+        database: str -> the name of the database
+
+    Returns:
+        list[dict]: list of documents with id and title
+
+    Raises:
+        HTTPException 404: If the database is not found
+    """
     try:
         db = registry.get(database)
     except KeyError:
@@ -72,8 +111,22 @@ async def get_docs(database:str):
 
     return get_all_docs(db)
 
+
 @router.get("/{database}/{id}", response_class=HTMLResponse)
-async def get_doc(database:str, id:int):
+async def get_doc(database: str, id: int):
+    """
+    Retrieve a specific document by ID and return its HTML content.
+
+    Params:
+        database: str -> the name of the database
+        id: int -> the document's unique identifier
+
+    Returns:
+        HTMLResponse: The document's HTML content
+
+    Raises:
+        HTTPException 404: If the database or document is not found
+    """
     try:
         db = registry.get(database)
     except KeyError:

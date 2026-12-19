@@ -1,4 +1,5 @@
-import { Accordion, AccordionDetails, AccordionSummary, Typography } from "@mui/material"
+import { Accordion, AccordionDetails, AccordionSummary, Button, Typography } from "@mui/material"
+import { useEffect, useState } from "react"
 
 interface AccordionProps {
     db: string,
@@ -8,8 +9,17 @@ interface AccordionProps {
 
 
 const AccordionList = ({db, expandedAccordion, handleExpandedChange}:AccordionProps) => {
+    const [documents, setDocuments] = useState([])
 
-    //fetch all the material for that db
+
+    useEffect(
+        () => {
+            fetch(`http://localhost:3000/docuements/${db}`)
+                .then((res) => res.json())
+                .then((data) => setDocuments(data))
+                .catch((error) => console.log(error))
+        },[db]
+    )
 
 
 
@@ -20,7 +30,9 @@ const AccordionList = ({db, expandedAccordion, handleExpandedChange}:AccordionPr
                  <Typography component="span">{db}</Typography>
             </AccordionSummary>
             <AccordionDetails>
-                <Typography>This will be a list of titles from the fetch above. Need a way to fetch the page on click from the user</Typography>
+                {documents.map((doc) => (
+                    <Button key={doc.id}>{doc.title}</Button>
+                ))}
             </AccordionDetails>
         </Accordion >
 

@@ -9,36 +9,46 @@ compressor = zstd.ZstdCompressor(level=6)
 decompressor = zstd.ZstdDecompressor()
 
 
-def get_title(md_string:str):
-    match =  re.search(
+def get_title(md_string: str) -> str | None:
+    """
+    Extracts the title from a Markdown string.
+
+    First attempts to find a title in the Markdown frontmatter (YAML format).
+    If not found, falls back to searching for an H1 heading (# Title).
+
+    Params:
+        md_string: str -> the Markdown file as a string
+
+    Returns:
+        str | None -> the extracted title with whitespace removed, or None if not found
+    """
+    match = re.search(
         r'^title:\s*["\']?(.*?)["\']?$',
         md_string,
         re.MULTILINE
     )
 
-
     if not match:
         match = re.search(
             r'^#\s+(.+)$',
             md_string,
-                re.MULTILINE
+            re.MULTILINE
         )
-
 
     if match:
         return match.group(1).strip()
     else:
-        return       
+        return None       
 
-def normalise_whitespace(md_string:str):
+def normalise_whitespace(md_string: str) -> str:
     """
-    Removes whitespaces from string
+    Removes trailing whitespace from each line in a Markdown string.
 
     Params:
-        md_string: str -> the md file as a string
-    
+        md_string: str -> the Markdown file as a string
+
     Returns:
-        LiteralString
+        str -> the normalized Markdown string with trailing whitespace removed
     """
     lines = []
 
@@ -48,19 +58,49 @@ def normalise_whitespace(md_string:str):
 
     return "\n".join(lines)
 
-def compress_html(html:str):
+def compress_html(html: str) -> bytes:
+    """
+    Compresses HTML content using Zstandard compression.
 
+    Params:
+        html: str -> the HTML string to compress
+
+    Returns:
+        bytes -> the compressed HTML data
+    """
     blob = compressor.compress(
         html.encode()
     )
 
     return blob
 
-def decompress_html(compressed_html):
+def decompress_html(compressed_html: bytes) -> str:
+    """
+    Decompresses Zstandard-compressed HTML content.
+
+    Params:
+        compressed_html: bytes -> the compressed HTML data
+
+    Returns:
+        str -> the decompressed HTML string
+    """
     html = decompressor.decompress(compressed_html).decode("utf-8")
     return html
 
-def parse_document(file_path: Path):
+def parse_document(file_path: Path) -> ParsedDocument:
+    """
+    Parses a Markdown file and converts it to a ParsedDocument.
+
+    Reads the Markdown file, extracts the title, normalizes whitespace,
+    converts to HTML, and compresses the result.
+
+    Params:
+        file_path: Path -> the path to the Markdown file
+
+    Returns:
+        ParsedDocument -> a document object containing the title, raw HTML,
+                          and compressed HTML
+    """
     with open(file_path, "r", encoding="utf-8") as f:
         markdown_string = f.read()
 
