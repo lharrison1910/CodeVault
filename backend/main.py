@@ -31,6 +31,8 @@ async def lifespan(app: FastAPI):
 
     registry.databases.clear()
 
+app.include_router(dc_controller, prefix="/documents")
+app.include_router(lb_controller, prefix="/library")
 
 app = FastAPI(lifespan=lifespan)
 
