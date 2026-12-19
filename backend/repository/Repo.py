@@ -6,15 +6,44 @@ from models.ParsedDocuments import ParsedDocument
 
 
 class Repo:
+    """
+    Repository class for database operations on documents.
+
+    Provides methods to interact with the SQLite database containing
+    parsed Markdown documents, including retrieval, insertion, and
+    compressed HTML storage.
+
+    Attributes:
+        db_path: Path to the SQLite database file
+        name: The database filename without extension
+    """
 
     def __init__(self, db_path):
+        """
+        Initialize the repository with a database path.
+
+        Params:
+            db_path: Path or str -> path to the SQLite database file
+        """
         self.db_path = Path(db_path).resolve()
         self.name = self.db_path.stem
 
     def get_connection(self):
+        """
+        Create a new database connection.
+
+        Returns:
+            sqlite3.Connection -> a new SQLite database connection
+        """
         return sqlite3.connect(self.db_path)
 
     def get(self):
+        """
+        Retrieve all documents from the database.
+
+        Returns:
+            list[dict] -> list of documents with id and title fields
+        """
         with closing(self.get_connection()) as conn:
             cursor = conn.execute(
                 """
@@ -33,7 +62,17 @@ class Repo:
                 for row in rows
             ]
 
-    def get_with_id(self, id):
+    def get_with_id(self, id: int):
+        """
+        Retrieve a specific document by its ID.
+
+        Params:
+            id: int -> the document's unique identifier
+
+        Returns:
+            dict | None -> a document dict with id, title, and compressed_html,
+                          or None if not found
+        """
         with closing(self.get_connection()) as conn:
             cursor = conn.execute(
                 """
@@ -56,6 +95,15 @@ class Repo:
             }
 
     def post(self, document: ParsedDocument):
+        """
+        Insert a new document into the database.
+
+        Params:
+            document: ParsedDocument -> the parsed document to store
+
+        Returns:
+            int -> the auto-generated ID of the inserted document
+        """
         with closing(self.get_connection()) as conn:
             with conn:
                 cursor = conn.execute(
