@@ -9,7 +9,7 @@ type RenderProviderProps = {
 export function RenderProvider({ children }: RenderProviderProps) {
   const [selectedDoc, setSelectedDoc] = useState<number>();
   const [selectedLib, setSelectedLib] = useState<string>();
-  const { data: document } = useGetDocument(selectedLib, selectedDoc);
+  const { data: document } = useGetDocument(selectedLib ?? "", selectedDoc ?? 0);
 
   const handleChange = (newLib: string, newDoc: number) => {
     setSelectedLib(newLib);
@@ -17,7 +17,7 @@ export function RenderProvider({ children }: RenderProviderProps) {
   };
 
   return (
-    <RenderContext.Provider value={{ document, handleChange }}>
+    <RenderContext.Provider value={{ document: document ?? "", handleChange }}>
       {children}
     </RenderContext.Provider>
   );

@@ -6,10 +6,12 @@ import {
   Typography,
 } from "@mui/material";
 import { useGetDocuments } from "../../hook/useGetDocuments";
-import { useGetDocument } from "../../hook/useGetDocument";
-import { useState } from "react";
-import { RenderProvider } from "../../context/render.provider";
 import { useRender } from "../../hook/useRender";
+
+interface DocumentItem {
+  id: number;
+  title: string;
+}
 
 interface AccordionProps {
   db: string;
@@ -46,7 +48,7 @@ const AccordionList = ({
         <Typography component="span">{db}</Typography>
       </AccordionSummary>
       <AccordionDetails>
-        {documents.map((doc) => (
+        {documents.map((doc: DocumentItem) => (
           <Button key={doc.id} onClick={() => handleClick(doc.id)}>
             {doc.title}
           </Button>

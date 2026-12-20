@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useGetLibraries } from "../../hook/useGetLibraries";
 
 const Sidebar = () => {
-  const { data: libraries, isPending, error } = useGetLibraries();
+  const { data: libraries, isPending } = useGetLibraries();
 
   const drawerWidth = 240;
 
