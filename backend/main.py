@@ -25,8 +25,8 @@ app.include_router(app_controller)
 app_controller.include_router(dc_controller, prefix="/document")
 app_controller.include_router(lb_controller, prefix="/library")
 
-app.mount("/assets", StaticFiles(directory=STATIC_DIR / "assets"), name="assets")
+# app.mount("/assets", StaticFiles(directory=STATIC_DIR / "assets"), name="assets")
 
-@app.get("/{full_path:path}")
-async def serve_spa(full_path: str):
-    return FileResponse(STATIC_DIR / "index.html")
+# @app.get("/{full_path:path}")
+# async def serve_spa(full_path: str):
+#     return FileResponse(STATIC_DIR / "index.html")

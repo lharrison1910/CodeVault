@@ -1,13 +1,8 @@
-import { Typography } from "@mui/material"
+import { useRender } from "./hook/useRender";
 
 const App = () => {
-  return (
-    <>
-    <Typography>
-      App</Typography></>
-  )
-}
+  const { document } = useRender();
+  return <div dangerouslySetInnerHTML={{ __html: document ?? "" }}></div>;
+};
 
-export default App
-
-// i need a way to list all the dbs and 
+export default App;
