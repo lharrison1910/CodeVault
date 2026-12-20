@@ -1,10 +1,12 @@
-import { Box, Drawer } from "@mui/material"
+import { Box, Drawer, Typography } from "@mui/material"
 import AccordionList from "./AccordianList"
 import { useState } from "react";
+import { useGetLibraries } from "../../hook/useGetLibraries";
 
 const Sidebar = () => {
 
-    const mockDocuments = ["react", "typescript", "mui"]
+    const {data:libraries, isPending, error} = useGetLibraries()
+
     const drawerWidth = 240;
 
     const [expandedAccordion, setExpandedAccordion] = useState<null | string>(null)
@@ -12,8 +14,6 @@ const Sidebar = () => {
     const handleExpandedChange = (newValue:string) => {
         setExpandedAccordion(newValue === expandedAccordion? null : newValue)
     }
-
-    //fetch all the libraries
 
     return (
         <Drawer variant="permanent" sx={{
@@ -26,9 +26,16 @@ const Sidebar = () => {
             }}
         >
         <Box sx={{gap: 2, display: 'flex', flexDirection: 'column'}}>
-            {mockDocuments.map((doc) => (
-                <AccordionList db={doc} expandedAccordion={expandedAccordion} handleExpandedChange={handleExpandedChange}/>
-            ))}
+            {isPending ? 
+                <Typography>Loading....</Typography> :
+                libraries.map((lib:string) => (
+                    <AccordionList 
+                        db={lib} 
+                        expandedAccordion={expandedAccordion} 
+                        handleExpandedChange={handleExpandedChange}
+                    />
+                ))
+            }
         </Box>
         
         </Drawer>

@@ -4,14 +4,27 @@ import './index.css'
 import App from './App.tsx'
 import Sidebar from './components/sidebar/Sidebar.tsx'
 import Navbar from './components/navbar/Navbar.tsx'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 30_000, 
+      gcTime: 5 * 60_000,
+      refetchOnWindowFocus: true,
+    },
+  },
+})
+
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
+    <QueryClientProvider client={queryClient}>
     <div className='wrapper'>    
       <Navbar />
       <Sidebar />
       <App />
     </div>
-
+    </QueryClientProvider>
   </StrictMode>,
 )

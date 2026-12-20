@@ -1,5 +1,6 @@
 import { Accordion, AccordionDetails, AccordionSummary, Button, Typography } from "@mui/material"
-import { useEffect, useState } from "react"
+import { useGetDocuments } from "../../hook/useGetDocuments"
+import { useState } from "react"
 
 interface AccordionProps {
     db: string,
@@ -7,22 +8,15 @@ interface AccordionProps {
     handleExpandedChange: (newValue: string) => void
 }
 
-
 const AccordionList = ({db, expandedAccordion, handleExpandedChange}:AccordionProps) => {
-    const [documents, setDocuments] = useState([])
+    const [selectedDoc, setSelectedDoc] = useState()
+
+    const {data: documents, isPending, error} = useGetDocuments(db)
 
 
-    useEffect(
-        () => {
-            fetch(`http://localhost:3000/docuements/${db}`)
-                .then((res) => res.json())
-                .then((data) => setDocuments(data))
-                .catch((error) => console.log(error))
-        },[db]
-    )
-
-
-
+    if(isPending) (<Typography>Loading ...</Typography>)
+    
+    if(error) (<Typography>Error has occured: {error.message}</Typography>)
 
     return (
         <Accordion expanded={expandedAccordion === db} onChange={() => handleExpandedChange(db)}>
