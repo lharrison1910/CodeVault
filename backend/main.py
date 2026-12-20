@@ -12,6 +12,7 @@ DATABASE_DIR = BASE_DIR / "db"
 STATIC_DIR = BASE_DIR / "static"
 
 
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     registry.initialise(DATABASE_DIR)
@@ -19,6 +20,8 @@ async def lifespan(app: FastAPI):
     yield
     registry.databases.clear()
 
+app.include_router(dc_controller, prefix="/documents")
+app.include_router(lb_controller, prefix="/library")
 
 app = FastAPI(lifespan=lifespan)
 
@@ -26,8 +29,15 @@ app.include_router(dc_controller, prefix="/documents")
 app.include_router(lb_controller, prefix="/library")
 
 
+
 @app.get("/health")
 async def health():
+    """
+    Health check endpoint for monitoring service availability.
+
+    Returns:
+        dict: A health status message
+    """
     return {"message": "Good"}
 
 
