@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useGetLibraries } from "../../hook/useGetLibraries";
 
 const Sidebar = () => {
-  const { data: libraries, isPending } = useGetLibraries();
+  const { data: libraries = [], isPending } = useGetLibraries();
 
   const drawerWidth = 240;
 
@@ -16,7 +16,6 @@ const Sidebar = () => {
     setExpandedAccordion(newValue === expandedAccordion ? null : newValue);
   };
 
-  console.log(libraries);
 
   return (
     <Drawer
@@ -24,9 +23,13 @@ const Sidebar = () => {
       sx={{
         width: drawerWidth,
         flexShrink: 0,
+        height: "100%",
         "& .MuiDrawer-paper": {
           width: drawerWidth,
           boxSizing: "border-box",
+          position: "relative",
+          height: "100%",
+          overflow: "auto",
         },
       }}
     >

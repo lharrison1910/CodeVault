@@ -24,7 +24,9 @@ createRoot(document.getElementById("root")!).render(
         <div className="wrapper">
           <Navbar />
           <Sidebar />
-          <App />
+          <div className="main-content">
+            <App />
+          </div>
         </div>
       </RenderProvider>
     </QueryClientProvider>
