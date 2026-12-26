@@ -7,6 +7,7 @@ import {
 } from "@mui/material";
 import { useGetDocuments } from "../../hook/useGetDocuments";
 import { useRender } from "../../hook/useRender";
+import { useAlert } from "../../hook/useAlert";
 
 interface DocumentItem {
   id: number;
@@ -26,6 +27,7 @@ const AccordionList = ({
 }: AccordionProps) => {
   const { data: documents = [], isPending, error } = useGetDocuments(db);
   const { handleChange } = useRender();
+  const {setAlert} = useAlert()
 
   const handleClick = (newDoc: number) => {
     handleChange(db, newDoc);
@@ -36,7 +38,7 @@ const AccordionList = ({
   }
 
   if (error) {
-    return <Typography>Error has occured: {error.message}</Typography>;
+   setAlert(error.message, "error")
   }
 
   return (
