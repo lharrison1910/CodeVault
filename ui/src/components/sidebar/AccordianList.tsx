@@ -5,6 +5,7 @@ import {
   Button,
   Typography,
 } from "@mui/material";
+import { useEffect } from "react";
 import { useGetDocuments } from "../../hook/useGetDocuments";
 import { useRender } from "../../hook/useRender";
 import { useAlert } from "../../hook/useAlert";
@@ -37,9 +38,9 @@ const AccordionList = ({
     return <Typography>Loading ...</Typography>;
   }
 
-  if (error) {
-   setAlert(error.message, "error")
-  }
+  useEffect(() => {
+    if (error) setAlert(error.message, "error");
+  }, [error, setAlert]);
 
   return (
     <Accordion

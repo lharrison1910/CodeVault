@@ -1,6 +1,7 @@
 from pathlib import Path
 from contextlib import closing
 import sqlite3
+import json
 
 from models.ParsedDocuments import ParsedDocument
 
@@ -128,6 +129,21 @@ class Repo:
                     VALUES (?, ?, ?)
                     """,
                     (str(document_id), document.title, document.body_text)
+                )
+
+                payload = json.dumps({
+                    "event_type": "document.created",
+                    "library": self.name,
+                    "document_id": document_id,
+                    "title": document.title,
+                })
+
+                conn.execute(
+                    """
+                    INSERT INTO outbox (payload, status)
+                    VALUES (?, 'pending')
+                    """,
+                    (payload,)
                 )
 
             return document_id
