@@ -2,9 +2,12 @@ import { Box, Drawer, Typography } from "@mui/material";
 import AccordionList from "./AccordianList";
 import { useState } from "react";
 import { useGetLibraries } from "../../hook/useGetLibraries";
+import { useAlert } from "../../hook/useAlert";
 
 const Sidebar = () => {
-  const { data: libraries = [], isPending } = useGetLibraries();
+  const { data: libraries = [], isPending, error } = useGetLibraries();
+
+  const {setAlert} = useAlert()
 
   const drawerWidth = 240;
 
@@ -16,6 +19,10 @@ const Sidebar = () => {
     setExpandedAccordion(newValue === expandedAccordion ? null : newValue);
   };
 
+
+  if(error){
+    setAlert(error.message, "error")
+  }
 
   return (
     <Drawer

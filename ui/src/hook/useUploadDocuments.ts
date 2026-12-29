@@ -1,4 +1,9 @@
 import { useMutation } from "@tanstack/react-query";
+import { useAlert } from "./useAlert";
+
+
+const { setAlert } = useAlert();
+
 
 export const useUploadDocuments = (file:File, mode:string,db:string) => useMutation({
     mutationKey: ['uploadDocs',file],
@@ -22,9 +27,11 @@ export const useUploadDocuments = (file:File, mode:string,db:string) => useMutat
         return await res.json()
     },
     onSuccess(data) {
-        console.log(data)   
+
+        setAlert("Successfully uploaded documents","success")
+        console.log(data)  
     },
     onError(data){
-        console.log(data)
+        setAlert(data.message, "error")
     }
 })

@@ -1,6 +1,7 @@
 import { CloudUpload } from "@mui/icons-material";
 import { Autocomplete, Box, Button, Checkbox, FormControlLabel, Modal, Select, styled, TextField, Typography } from "@mui/material"
 import { useGetLibraries } from "../../hook/useGetLibraries";
+import { useAlert } from "../../hook/useAlert";
 
 
 const VisuallyHiddenInput = styled('input')({
@@ -34,13 +35,14 @@ const style = {
 const UploadModal = ({open, handleClose}:{open: boolean, handleClose: ()=> void})=>{
 
     const {data:libraries = [], isPending, error} = useGetLibraries()
+    const {setAlert} = useAlert()
 
     if(isPending){
         return <Typography>...Loading</Typography>
     }
 
     if(error){
-        return <Typography>Error occured</Typography>
+        setAlert(error.message, "error")
     }
 
     return <Modal open={open} onClose={handleClose} >

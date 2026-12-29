@@ -1,15 +1,22 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { useGetDocument } from "../hook/useGetDocument";
 import { RenderContext } from "./render.context";
+import { type ProviderProps } from "./ProviderProps";
+import { useAlert } from "../hook/useAlert";
 
-type RenderProviderProps = {
-  children: ReactNode;
-};
-
-export function RenderProvider({ children }: RenderProviderProps) {
+export function RenderProvider({ children }: ProviderProps) {
   const [selectedDoc, setSelectedDoc] = useState<number>();
   const [selectedLib, setSelectedLib] = useState<string>();
-  const { data: document } = useGetDocument(selectedLib ?? "", selectedDoc ?? 0);
+  const { data: document, error } = useGetDocument(
+    selectedLib ?? "",
+    selectedDoc ?? 0,
+  );
+
+  const {setAlert} = useAlert()
+
+  if(error){
+    setAlert(error.message, "error")
+  }
 
   const handleChange = (newLib: string, newDoc: number) => {
     setSelectedLib(newLib);
