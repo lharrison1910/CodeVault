@@ -152,12 +152,12 @@ const UploadModal = ({ open, handleClose }: { open: boolean; handleClose: () => 
                 >
                     <CloudUpload sx={{ fontSize: 36, color: isDragOver ? "primary.main" : "text.secondary" }} />
                     {selectedFile ? (
-                        <Typography variant="body2" fontWeight={500} textAlign="center">
+                        <Typography variant="body2" sx={{ fontWeight: 500, textAlign: "center" }}>
                             {selectedFile.name}
                         </Typography>
                     ) : (
                         <>
-                            <Typography variant="body2" textAlign="center">
+                            <Typography variant="body2" sx={{ textAlign: "center" }}>
                                 Drag & drop a <strong>.zip</strong> file here
                             </Typography>
                             <Typography variant="caption" color="text.secondary">
