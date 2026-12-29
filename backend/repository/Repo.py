@@ -96,7 +96,7 @@ class Repo:
 
     def post(self, document: ParsedDocument):
         """
-        Insert a new document into the database.
+        Insert a new document into the database and index it for full-text search.
 
         Params:
             document: ParsedDocument -> the parsed document to store
@@ -122,4 +122,45 @@ class Repo:
 
                 document_id = cursor.lastrowid
 
+                conn.execute(
+                    """
+                    INSERT INTO documents_fts (slug, title, body_text)
+                    VALUES (?, ?, ?)
+                    """,
+                    (str(document_id), document.title, document.body_text)
+                )
+
             return document_id
+
+    def search(self, query: str) -> list[dict]:
+        """
+        Search documents using full-text search.
+
+        Params:
+            query: str -> FTS5 query string
+
+        Returns:
+            list[dict] -> matched documents with id, title, and a text snippet
+        """
+        with closing(self.get_connection()) as conn:
+            cursor = conn.execute(
+                """
+                SELECT slug, title,
+                       snippet(documents_fts, 2, '<mark>', '</mark>', '...', 20)
+                FROM documents_fts
+                WHERE documents_fts MATCH ?
+                ORDER BY rank
+                """,
+                (query,)
+            )
+
+            rows = cursor.fetchall()
+
+            return [
+                {
+                    "id": int(row[0]),
+                    "title": row[1],
+                    "snippet": row[2]
+                }
+                for row in rows
+            ]
