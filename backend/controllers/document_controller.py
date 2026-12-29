@@ -8,6 +8,7 @@ from pathlib import Path
 from fastapi.responses import HTMLResponse
 
 from services.document_service import get_all_docs, get_doc_with_id, upload
+from services.fts_service import search as fts_search
 from services.database import registry
 
 router = APIRouter()
@@ -110,6 +111,35 @@ async def get_docs(database: str):
         raise HTTPException(404, "Database not found")
 
     return get_all_docs(db)
+
+
+@router.get("/{database}/search")
+async def search_docs(database: str, q: str):
+    """
+    Search documents in a database using full-text search.
+
+    Params:
+        database: str -> the name of the database
+        q: str -> search query string
+
+    Returns:
+        list[dict]: matched documents with id, title, and snippet
+
+    Raises:
+        HTTPException 400: If the query is empty or malformed
+        HTTPException 404: If the database is not found
+    """
+    try:
+        db = registry.get(database)
+    except KeyError:
+        raise HTTPException(404, "Database not found")
+
+    try:
+        return fts_search(db, q)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    except RuntimeError as e:
+        raise HTTPException(400, str(e))
 
 
 @router.get("/{database}/{id}", response_class=HTMLResponse)

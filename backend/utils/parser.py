@@ -2,6 +2,7 @@ from pathlib import Path
 
 from models.ParsedDocuments import ParsedDocument
 from markdown import markdown
+from bs4 import BeautifulSoup
 import re
 import zstandard as zstd
 
@@ -87,6 +88,19 @@ def decompress_html(compressed_html: bytes) -> str:
     html = decompressor.decompress(compressed_html).decode("utf-8")
     return html
 
+def extract_body_text(html: str) -> str:
+    """
+    Strip HTML tags and return plain text for FTS indexing.
+
+    Params:
+        html: str -> HTML content
+
+    Returns:
+        str -> plain text with whitespace normalised
+    """
+    return BeautifulSoup(html, "html.parser").get_text(separator=" ", strip=True)
+
+
 def parse_document(file_path: Path) -> ParsedDocument:
     """
     Parses a Markdown file and converts it to a ParsedDocument.
@@ -114,10 +128,12 @@ def parse_document(file_path: Path) -> ParsedDocument:
     html = markdown(normalised_md)
 
     compressed_html = compress_html(html)
+    body_text = extract_body_text(html)
 
     return ParsedDocument(
         title=title,
         html=html,
-        compressed_html=compressed_html
+        compressed_html=compressed_html,
+        body_text=body_text
     )
 

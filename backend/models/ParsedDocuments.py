@@ -19,4 +19,4 @@ class ParsedDocument:
     title: str
     html: str
     compressed_html: bytes
-    # search_text: str
+    body_text: str
