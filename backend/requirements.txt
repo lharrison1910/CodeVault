@@ -6,3 +6,4 @@ markdown
 Pygments
 zstandard
 beautifulsoup4
+httpx

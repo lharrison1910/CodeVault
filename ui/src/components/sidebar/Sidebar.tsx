@@ -1,6 +1,6 @@
 import { Box, Drawer, Typography } from "@mui/material";
 import AccordionList from "./AccordianList";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useGetLibraries } from "../../hook/useGetLibraries";
 import { useAlert } from "../../hook/useAlert";
 
@@ -20,9 +20,9 @@ const Sidebar = () => {
   };
 
 
-  if(error){
-    setAlert(error.message, "error")
-  }
+  useEffect(() => {
+    if (error) setAlert(error.message, "error");
+  }, [error, setAlert]);
 
   return (
     <Drawer
@@ -46,6 +46,7 @@ const Sidebar = () => {
         ) : (
           libraries.map((lib: string) => (
             <AccordionList
+              key={lib}
               db={lib}
               expandedAccordion={expandedAccordion}
               handleExpandedChange={handleExpandedChange}

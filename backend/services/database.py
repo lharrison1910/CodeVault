@@ -18,6 +18,7 @@ def initialise(db_path: Path):
 
     document_schema_path = BASE_DIR / "sql" / "create_document_table.sql"
     fts_schema_path = BASE_DIR / "sql" / "create_fts.sql"
+    outbox_schema_path = BASE_DIR / "sql" / "create_outbox.sql"
 
     with open(document_schema_path, "r", encoding="utf-8") as f:
         document_schema = f.read()
@@ -25,9 +26,13 @@ def initialise(db_path: Path):
     with open(fts_schema_path, "r", encoding="utf-8") as f:
         fts_schema = f.read()
 
+    with open(outbox_schema_path, "r", encoding="utf-8") as f:
+        outbox_schema = f.read()
+
     with sqlite3.connect(db_path) as conn:
         conn.executescript(document_schema)
         conn.executescript(fts_schema)
+        conn.executescript(outbox_schema)
 
 
 class DatabaseRegistry:
