@@ -9,12 +9,13 @@ from contextlib import asynccontextmanager
 from services.database import registry
 
 BASE_DIR = Path(__file__).resolve().parent
-DATABASE_DIR = BASE_DIR / "db"
+LIB_DIR = BASE_DIR / "libraries"
+DB_DIR = BASE_DIR / "db"
 STATIC_DIR = BASE_DIR / "static"
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    registry.initialise(DATABASE_DIR)
+    registry.initialise(LIB_DIR)
     print("Databases loaded:", registry.list_databases())
     yield
     registry.databases.clear()
