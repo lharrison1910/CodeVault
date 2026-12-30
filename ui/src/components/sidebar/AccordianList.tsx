@@ -28,19 +28,19 @@ const AccordionList = ({
 }: AccordionProps) => {
   const { data: documents = [], isPending, error } = useGetDocuments(db);
   const { handleChange } = useRender();
-  const {setAlert} = useAlert()
+  const { setAlert } = useAlert();
 
   const handleClick = (newDoc: number) => {
     handleChange(db, newDoc);
   };
 
-  if (isPending) {
-    return <Typography>Loading ...</Typography>;
-  }
-
   useEffect(() => {
     if (error) setAlert(error.message, "error");
   }, [error, setAlert]);
+
+  if (isPending) {
+    return <Typography>Loading ...</Typography>;
+  }
 
   return (
     <Accordion
